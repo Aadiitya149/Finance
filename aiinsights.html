@@ -52,7 +52,7 @@
             </a>
             <nav class="hidden md:flex items-center space-x-8" aria-label="Main navigation">
                 <a href="services.html" class="text-gray-600 hover:text-blue-600">Services</a>
-                <a href="ai-insights.html" class="text-blue-600 font-semibold">AI Insights</a>
+                <a href="aiinsights.html" class="text-blue-600 font-semibold">AI Insights</a>
                 <a href="index.html#about" class="text-gray-600 hover:text-blue-600">About Us</a>
                 <a href="index.html#contact" class="text-gray-600 hover:text-blue-600">Contact</a>
             </nav>
@@ -67,7 +67,7 @@
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
             <a href="services.html" class="block py-2 text-gray-600 hover:text-blue-600">Services</a>
-            <a href="ai-insights.html" class="block py-2 text-blue-600 font-semibold">AI Insights</a>
+            <a href="aiinsights.html" class="block py-2 text-blue-600 font-semibold">AI Insights</a>
             <a href="index.html#about" class="block py-2 text-gray-600 hover:text-blue-600">About Us</a>
             <a href="index.html#contact" class="block py-2 text-gray-600 hover:text-blue-600">Contact</a>
             <a href="index.html#contact" class="block mt-2 w-full text-center px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Get Started</a>
@@ -246,7 +246,7 @@
                     <h4 class="font-semibold mb-4">Quick Links</h4>
                     <ul>
                         <li class="mb-2"><a href="services.html" class="hover:text-blue-400">Services</a></li>
-                        <li class="mb-2"><a href="ai-insights.html" class="hover:text-blue-400">AI Insights</a></li>
+                        <li class="mb-2"><a href="aiinsights.html" class="hover:text-blue-400">AI Insights</a></li>
                         <li class="mb-2"><a href="index.html#about" class="hover:text-blue-400">About Us</a></li>
                     </ul>
                 </div>
@@ -272,10 +272,10 @@
 
     <script>
         // --- Gemini API Configuration ---
-        const apiKey = ""; // Canvas will provide the key
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        const apiKey = ""; // Will be handled by server
+        const apiUrl = `/api/gemini`;
 
-        // Generic function to call Gemini API with exponential backoff
+        // Generic function to call Gemini API through our server
         async function callGeminiAPI(payload, retries = 3, delay = 1000) {
             try {
                 const response = await fetch(apiUrl, {
@@ -289,13 +289,7 @@
                 }
 
                 const result = await response.json();
-                const candidate = result.candidates?.[0];
-
-                if (candidate && candidate.content?.parts?.[0]?.text) {
-                    return candidate.content.parts[0].text;
-                } else {
-                    return "Sorry, I couldn't generate a response. The AI model returned an unexpected result.";
-                }
+                return result.result || "Sorry, I couldn't generate a response. Please try again.";
             } catch (error) {
                 if (retries > 0) {
                     await new Promise(res => setTimeout(res, delay));
@@ -345,7 +339,7 @@
             getMarketNewsBtn.disabled = true;
             
             const userQuery = "Please provide a concise summary of the top 3 financial news headlines in India today. For each headline, provide a brief, one-paragraph explanation of its significance for the average investor.";
-            const payload = { contents: [{ parts: [{ text: userQuery }] }], tools: [{"google_search": {}}] };
+            const payload = { prompt: userQuery };
             const summaryText = await callGeminiAPI(payload);
 
             marketNewsOutput.textContent = summaryText;
@@ -384,7 +378,7 @@
             2. Two actionable, personalized recommendations to improve their retirement plan (e.g., suggest specific investment types available in India like PPF, mutual funds, etc.).
             Keep the advice concise, positive, and easy to understand.`;
             
-            const payload = { contents: [{ parts: [{ text: userQuery }] }] };
+            const payload = { prompt: userQuery };
             const adviceText = await callGeminiAPI(payload);
 
             retirementOutput.textContent = `Estimated Retirement Corpus: ${formattedFV}\n\n--- AI-Powered Advice ---\n\n${adviceText}`;
@@ -427,7 +421,7 @@
             3. Mention 1-2 specific types of investment products available in India (like SIPs in mutual funds, recurring deposits, etc.) that would be appropriate.
             The tone should be encouraging and motivational.`;
 
-            const payload = { contents: [{ parts: [{ text: userQuery }] }] };
+            const payload = { prompt: userQuery };
             const planText = await callGeminiAPI(payload);
 
             planOutput.textContent = planText;
